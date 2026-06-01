@@ -601,55 +601,82 @@ export default function App() {
   });
 
   const buildPrompt = (topicStr, imgBase64) => {
-    const btObj = BUSINESS_TYPES.find(b=>b.id===businessType);
-    const btLabel = businessType==="other"?(otherType||"brand"):btObj?.label||"Digital Marketer";
-    const audienceDesc = audienceType==="peers" ? `other ${btLabel.toLowerCase()}s and industry professionals` : (btObj?.audience||"your target audience");
-    const voice = voiceProfile || `Write for a ${btLabel}. Direct, specific, speak to real problems. No hype.`;
-    const inspiration = imgBase64 ? `\nINSPIRATION IMAGE: The topic has been extracted from the image and is shown above. Use that exact topic. Write the carousel entirely in my voice with fresh copy — do not reproduce any text from the image.` : "";
-    const styles = [
-      "myth-busting: challenge a common belief head-on, use data or logic to flip it",
-      "story-driven: open with a relatable scenario, build tension, then resolve with insight",
-      "contrarian: take the position most people disagree with and defend it with evidence",
-      "data-driven: lead with a surprising stat or number on every slide, back every claim",
-      "step-by-step: practical, sequential, each slide one concrete action",
-      "empathetic: speak directly to the frustration, validate it, then reframe it",
-    ];
-    const style = angle ? `guided by this creative direction: "${angle}"` : styles[Math.floor(Math.random()*styles.length)];
-    return `You are creating an Instagram carousel for a ${btLabel}.
-You are the copywriter AND creative director. Every slide must earn its place.
+  const btObj = BUSINESS_TYPES.find(b=>b.id===businessType);
+  const btLabel = businessType==="other"?(otherType||"brand"):btObj?.label||"Digital Marketer";
+  const audienceDesc = audienceType==="peers" ? `other ${btLabel.toLowerCase()}s and industry professionals` : (btObj?.audience||"your target audience");
+  const voice = voiceProfile || `Write for a ${btLabel}. Direct, human, specific, emotional where useful. No hype. No generic AI motivational fluff.`;
 
-VOICE: ${voice}
-AUDIENCE: ${audienceDesc}
-TOPIC: "${topicStr}"${inspiration}
-SLIDES: ${slideCount}
-NARRATIVE STYLE: ${style}
+  const inspiration = imgBase64
+    ? `\nINSPIRATION IMAGE: Use the image only for topic, tone, and angle inspiration. Do not copy any wording from it.`
+    : "";
 
-NARRATIVE ARC: hook → reality → insight → shift → advice → CTA
+  const frameworks = [
+    "Pain → Real Cost → Wake Up Moment → Better Way → Action",
+    "Myth → Reality → Hidden Consequence → Smarter Approach → CTA",
+    "Mistake → Why It Hurts → What To Do Instead → Simple Next Step → CTA",
+    "Story → Problem → Turning Point → Lesson → CTA",
+    "Contrarian Truth → Explanation → Real Example → Practical Advice → CTA",
+    "Problem → Emotional Example → Reframe → Small Action → CTA",
+    "Before → After → What Changed → How To Start → CTA"
+  ];
+
+  const chosenFramework = angle ? `User direction: "${angle}"` : frameworks[Math.floor(Math.random()*frameworks.length)];
+
+  return `You are the strategic brain behind a premium Instagram carousel generator.
+
+Create a carousel for a ${btLabel}.
+
+VOICE:
+${voice}
+
+AUDIENCE:
+${audienceDesc}
+
+TOPIC:
+"${topicStr}"${inspiration}
+
+SLIDES:
+${slideCount}
+
+CONTENT FRAMEWORK:
+${chosenFramework}
+
+QUALITY RULES:
+- Make it feel written by a real person, not generic AI.
+- Use specific pain points, real-life examples, and clear consequences.
+- Avoid vague phrases like "unlock your potential", "level up", "game changer", "crush your goals".
+- Each slide must make the reader want to swipe.
+- Slide 1 must stop the scroll.
+- Final slide must create action.
+- Match the industry. A ${btLabel} should sound different from a restaurant, coach, creator, or personal brand.
+- No invented statistics. If unsure, say it as an observation or principle.
 
 LAYOUT SYSTEM:
-- "statement" — ALWAYS slide 1. Big bold headline, short punchy body optional. Make it provocative. Stop the scroll.
-- "standard" — headline + body. Use for ALL middle slides. Body is where the value lives.
-- "hero" — headline + body + CTA. ALWAYS final slide. Add "cta_items":["one CTA only"].
-
-DO NOT use "split" or "cards" layouts. Write lists and comparisons as body text instead.
+- "statement" — ALWAYS slide 1. Huge headline. Short body optional.
+- "standard" — middle slides. Headline + useful body.
+- "hero" — ALWAYS final slide. Headline + body + CTA.
 
 RULES:
-- No two consecutive slides same layout
-- Slide 1 always "statement"
-- Final slide always "hero" with exactly one cta_items string
-- Pick ONE accent word per headline — exact match — put in "accent_word"
-- Tags: editorial and specific. NOT "HOOK", "SLIDE 1", "CTA"
-- Headlines: max 10 words. A clear statement, question, or insight. Think subheading not billboard.
-- Body: REQUIRED on every slide except hero. 1-2 sentences MAX. One sharp insight, specific stat, or actionable point. Make them think "I didn't know that" or "I'll try that." No fluff.
-- Final slide (hero) CTA: MUST have body text (1-2 sentences reinforcing why they should act — e.g. "If this made you think differently, there is more where that came from." or "Most people scroll past. The ones who save it are the ones who act on it."). Then cta_items with ONE of: "Follow for more like this", "Save this so you can come back to it", "Share this with someone who needs to hear it", "Comment below — does this match your experience?", "Follow if this made you think differently". Never invent a download, product, or link.
-- Only final slide gets cta. All others cta is null.
-- No HTML, no cite tags, plain text only
-- NO invented statistics or fabricated data. Only use facts you are confident are accurate and well-established. If uncertain, frame as a principle, observation, or opinion — never as a stated fact. Every body text must be specific and genuinely useful, not a generic statement dressed as insight.
+- Slide 1 layout must be "statement".
+- Final slide layout must be "hero".
+- Middle slides layout must be "standard".
+- Pick ONE exact accent word from each headline.
+- Tags must be specific, not "HOOK", "SLIDE 1", or "CTA".
+- Headlines max 9 words.
+- Body max 1-2 short sentences.
+- Only final slide gets CTA.
+- Plain text only. No markdown. No HTML.
+
+Final slide CTA must use ONE of:
+- "Follow for more like this"
+- "Save this so you can come back to it"
+- "Share this with someone who needs to hear it"
+- "Comment below — does this match your experience?"
+- "Follow if this made you think differently"
 
 Return ONLY valid JSON array:
 [{"tag":"LABEL","headline":"text","body":"text","accent_word":"word","layout":"type","items":[],"vs_label":"VS","icon_symbol":"◆","cta_items":[],"cta":null}]`;
-  };
-
+};
   const generate = async (topicOverride) => {
     const t = topicOverride || topic;
     if (!t.trim()) { setErr("Add a topic first."); return; }
